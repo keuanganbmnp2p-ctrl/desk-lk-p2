@@ -58,7 +58,7 @@ small{color:var(--mut)}
 .ft .lb{width:100%}
 .ft .vc{text-align:right;white-space:nowrap;min-width:230px}
 .ft .sbr td{color:var(--mut);font-size:.85rem;padding-left:18px}
-.vi.lk{background:#e6f3f0}.hint{font-size:.86rem;margin:4px 0 8px}.vi{width:100%;min-width:100px;max-width:240px;font-size:.95rem;text-align:right;font-variant-numeric:tabular-nums}
+.hint details{margin-top:2px}.hint summary{cursor:pointer;color:var(--mut)}.bd{display:inline-block;min-width:18px;padding:0 6px;margin-left:6px;border-radius:9px;font-size:.74rem;line-height:1.5;background:var(--bdbg,#fde8e8);color:var(--bd2,#a33)}.bd.g{background:#e3f4ea;color:#1c6b3a}.bd.n{background:var(--acbg);color:var(--ac)}button.on .bd{background:#fff;color:#7a1f1f}.fbtn{display:inline-block;padding:7px 14px;border:1px solid var(--bd,#bbb);border-radius:6px;background:var(--card,#fff);cursor:pointer;font-size:.92rem}.fbtn:hover{background:var(--acbg)}.fbtn.off{opacity:.5;pointer-events:none}.vi.lk{background:#e6f3f0}.hint{font-size:.86rem;margin:4px 0 8px}.vi{width:100%;min-width:100px;max-width:240px;font-size:.95rem;text-align:right;font-variant-numeric:tabular-nums}
 .ti{width:100%;min-width:150px}
 .sb2{font-size:.8rem;font-weight:600;margin-left:8px}
 .nrt td{padding:3px 8px}.nrt .vi{width:100%;min-width:130px}.nrh td{background:var(--acbg)}.nrt2 td{font-weight:600;background:var(--bg)}.nrl{margin:4px 0 4px 18px;font-size:.86rem}
@@ -85,7 +85,7 @@ summary{cursor:pointer;padding:9px 0;font-size:.9rem;line-height:1.4}
 .lgn{max-width:420px;margin:28px auto}.lgn label{display:block;margin:10px 0;font-size:.88rem;color:var(--mut)}.lgn input{width:100%;margin-top:3px}.up{display:inline-block;padding:4px 10px;border:1px dashed var(--bd);border-radius:6px;font-size:.85rem}.up input{max-width:230px}code{font-size:.82rem}
 label.blk{display:block;margin-top:8px;font-size:.88rem;color:var(--mut)}label.blk textarea{width:100%}.hx textarea{width:100%;min-width:200px;font-size:.88rem}.hx select{max-width:150px}
 .cfg textarea{width:100%;min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
-@media (max-width:600px){header,.bar{padding-left:16px;padding-right:16px}#banner,#toast{margin-left:16px;margin-right:16px}main{padding-left:16px;padding-right:16px}}
+@media (max-width:600px){.ft .vc{min-width:120px}.vi{min-width:0;max-width:175px;font-size:.9rem}.ti{min-width:110px}.tb{overflow-x:auto}header,.bar{padding-left:16px;padding-right:16px}#banner,#toast{margin-left:16px;margin-right:16px}main{padding-left:16px;padding-right:16px}}
 
 .gd h2{margin:0 0 4px}.gdh{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}.gdh p{margin:0;color:var(--mut)}
 .gtabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.gtabs input{min-width:200px}
@@ -597,8 +597,8 @@ function evAs(x,k){const total=x[k],L=x[k==='mt'?'lt':'lk']||[];
 const sttA=e=>e.total===0?['Tidak ada mutasi','g']:e.ok?['Terjelaskan','g']:e.sisa!==0?['Sisa belum dijelaskan','e']:['Lengkapi pembentuk dan nilai','e'];
 function npEv(x){const a=akhir(x);if(x.np==null)return a===0?{k:'na',d:0}:{k:'blank',d:0};if(x.np===a)return{k:'ok',d:0};return{k:'mis',d:a-x.np,ok:!!(x.npn||'').trim()}}
 const accOk=x=>{const n=npEv(x);return evAs(x,'mt').ok&&evAs(x,'mk').ok&&(!neg(x)||(x.note||'').trim())&&(n.k==='ok'||n.k==='na'||(n.k==='mis'&&n.ok))};
-const MOD=[['as','Rincian aset'],['ps','Rincian persediaan'],['an','Prosedur analitik'],['tl','Telaah laporan keuangan'],['nr','Laporan face']];
-const S={year:'2026',per:'tw3',view:'sat',mod:'as',rk:'st',sat:'001',flt:'',q:'',msg:'',onlySub:false};
+const MOD=[['nr','1. Laporan face'],['as','2. Rincian aset'],['ps','3. Rincian persediaan'],['an','4. Prosedur analitik'],['tl','5. Telaah laporan keuangan']];
+const S={year:'2026',per:'tw3',view:'sat',mod:'nr',rk:'st',sat:'001',flt:'',q:'',msg:'',onlySub:false};
 const OPEN=new Set();
 const $=s=>document.querySelector(s);
 const fm=n=>Number(n).toLocaleString('id-ID');
@@ -763,7 +763,7 @@ function nrForm0(d,lock){const dis=lock?'disabled':'',N=NRD(d),Y=+S.year;
  const A0=nrAll(d,0),A1=nrAll(d,1);
  let h=`<div class="fh"><h2>Neraca (face) ${esc(P[S.per].n)} ${esc(S.year)}</h2><p>Unduh Neraca (face) dalam format Excel, blok <b>kolom Nama Perkiraan sampai Jumlah ${Y-1}</b> (kolom A sampai C), salin (Ctrl+C), tempel pada kotak di bawah, lalu klik <b>Proses tempelan</b>. Jumlah subtotal dihitung otomatis dan dibandingkan dengan yang Anda tempel. Nilai pada tabel masih bisa diperbaiki manual.</p></div>
  <section class="tb"><h5 class="th">Tempel Neraca dari Excel</h5><textarea id="nrtx" rows="5" style="width:100%" placeholder="Tempel di sini (Ctrl+V)" ${dis}>${esc(S.nrTxt||'')}</textarea>
- <div class="row"><button class="pri" data-nrb="p" ${dis}>Proses tempelan</button><button data-nrb="f" ${dis}>Isi otomatis dari Neraca dan LRA face</button><button data-nrb="c" ${dis}>Kosongkan Neraca</button></div><p id="nr-msg" class="${(S.nrMsg||'')[0]==='!'?'e':'g'}">${esc((S.nrMsg||'').replace(/^!/,''))}</p></section>
+ <div class="row"><button class="pri" data-nrb="p" ${dis}>Proses tempelan</button><button data-nrb="f" ${dis} title="Mengisi dan menautkan ulang seluruh isian Prosedur analitik dari Neraca, LRA, LO, LPE, dan Neraca Percobaan">Isi ulang Prosedur analitik dari laporan face</button><button data-nrb="c" ${dis}>Kosongkan Neraca</button></div><p id="nr-msg" class="${(S.nrMsg||'')[0]==='!'?'e':'g'}">${esc((S.nrMsg||'').replace(/^!/,''))}</p></section>
  <section class="tb"><h5 class="th">Pemeriksaan Neraca</h5><div id="nr-chk">${nrChkHtml(d)}</div></section><div id="nr-cmp">${nrCmpHtml(d)}</div>
  <section class="tb"><h5 class="th">Isi Neraca</h5><div class="wrap"><table class="rk nrt"><tr><th>Nama perkiraan</th><th class="n">${Y}</th><th class="n">${Y-1}</th><th class="n">Kenaikan (penurunan)</th><th class="n">%</th></tr>`;
  NRL.forEach(([id,nm,k])=>{
@@ -866,7 +866,7 @@ function lrChkHtml(d){if(!lrHas(d))return'<p class="sumr">Belum ada data LRA. Te
 function lrForm(d,lock){const dis=lock?'disabled':'',N=LRD(d),Y=+S.year;const A=[0,1,2,3].map(k=>lrAll(d,k));
  let h=`<div class="fh"><h2>LRA (face) ${esc(P[S.per].n)} ${esc(S.year)}</h2><p>Unduh LRA (face) dalam format Excel, blok <b>kolom Uraian sampai kolom % tahun lalu</b> (kolom A sampai I), salin (Ctrl+C), tempel pada kotak di bawah, lalu klik <b>Proses tempelan</b>. Jumlah dihitung otomatis dan dibandingkan dengan yang Anda tempel. Nilai pada tabel masih bisa diperbaiki manual.</p></div>
  <section class="tb"><h5 class="th">Tempel LRA dari Excel</h5><textarea id="lrtx" rows="5" style="width:100%" placeholder="Tempel di sini (Ctrl+V)" ${dis}>${esc(S.lrTxt||'')}</textarea>
- <div class="row"><button class="pri" data-lrb="p" ${dis}>Proses tempelan</button><button data-nrb="f" ${dis}>Isi otomatis dari Neraca dan LRA face</button><button data-lrb="c" ${dis}>Kosongkan LRA</button></div><p id="lr-msg" class="${(S.lrMsg||'')[0]==='!'?'e':'g'}">${esc((S.lrMsg||'').replace(/^!/,''))}</p></section>
+ <div class="row"><button class="pri" data-lrb="p" ${dis}>Proses tempelan</button><button data-nrb="f" ${dis} title="Mengisi dan menautkan ulang seluruh isian Prosedur analitik dari Neraca, LRA, LO, LPE, dan Neraca Percobaan">Isi ulang Prosedur analitik dari laporan face</button><button data-lrb="c" ${dis}>Kosongkan LRA</button></div><p id="lr-msg" class="${(S.lrMsg||'')[0]==='!'?'e':'g'}">${esc((S.lrMsg||'').replace(/^!/,''))}</p></section>
  <section class="tb"><h5 class="th">Pemeriksaan LRA</h5><div id="lr-chk">${lrChkHtml(d)}</div></section>
  <section class="tb"><h5 class="th">Isi LRA</h5><div class="wrap"><table class="rk nrt"><tr><th rowspan="2">Uraian</th><th colspan="4" class="n">${Y}</th><th colspan="4" class="n">${Y-1}</th></tr><tr><th class="n">Anggaran</th><th class="n">Realisasi</th><th class="n">Realisasi di atas (bawah) anggaran</th><th class="n">%</th><th class="n">Anggaran</th><th class="n">Realisasi</th><th class="n">Realisasi di atas (bawah) anggaran</th><th class="n">%</th></tr>`;
  LRL.forEach(([id,nm,k])=>{
@@ -984,7 +984,7 @@ function laForm(d,lock){const dis=lock?'disabled':'',N=LAD(d);
  let h=`<div class="fh"><h2>LRA per akun ${esc(P[S.per].n)} ${esc(S.year)}</h2><p>Unggah <b>PDF</b> laporan <b>LRA Belanja menurut Jenis Belanja / Akun</b> (semua halaman), atau salin seluruh teks laporan lalu tempel pada kotak di bawah. Akun 6 digit dibaca beserta anggaran, realisasi, pengembalian, dan netto. Hasilnya dipakai untuk mengisi dan memeriksa Prosedur analitik, Rincian aset, dan Rincian persediaan.</p></div>
  <section class="tb"><h5 class="th">Unggah atau tempel LRA per akun</h5><div class="row"><label>Berkas PDF <input type="file" id="lafile" accept="application/pdf,.pdf" ${dis}></label></div>
  <textarea id="latx" rows="4" style="width:100%" placeholder="Atau tempel teks laporan di sini (Ctrl+V)" ${dis}>${esc(S.laTxt||'')}</textarea>
- <div class="row"><button class="pri" data-lab="p" ${dis}>Proses tempelan</button><button data-nrb="f" ${dis}>Isi otomatis dari Neraca dan LRA face</button><button data-lab="c" ${dis}>Kosongkan LRA per akun</button></div><p id="la-msg" class="${(S.laMsg||'')[0]==='!'?'e':'g'}">${esc((S.laMsg||'').replace(/^!/,''))}</p></section>
+ <div class="row"><button class="pri" data-lab="p" ${dis}>Proses tempelan</button><button data-nrb="f" ${dis} title="Mengisi dan menautkan ulang seluruh isian Prosedur analitik dari Neraca, LRA, LO, LPE, dan Neraca Percobaan">Isi ulang Prosedur analitik dari laporan face</button><button data-lab="c" ${dis}>Kosongkan LRA per akun</button></div><p id="la-msg" class="${(S.laMsg||'')[0]==='!'?'e':'g'}">${esc((S.laMsg||'').replace(/^!/,''))}</p></section>
  <section class="tb"><h5 class="th">Pemeriksaan LRA per akun${N.per?' (periode '+esc(N.per)+')':''}</h5><div id="la-chk">${laChkHtml(d)}</div></section>${laMapHtml(d)}`;
  if(laHas(d)){const grp={};N.r.forEach(x=>{(grp[x[0].slice(0,2)]=grp[x[0].slice(0,2)]||[]).push(x)});
   h+=`<section class="tb"><h5 class="th">Daftar akun (${N.r.length} akun)</h5><div class="wrap"><table class="rk nrt"><tr><th>Akun</th><th>Uraian</th><th class="n">Anggaran</th><th class="n">Realisasi bruto</th><th class="n">Pengembalian</th><th class="n">Realisasi netto</th><th class="n">%</th></tr>`+
@@ -1097,7 +1097,7 @@ function rpChkHtml(d,k){if(!rpHas(d,k))return`<p class="sumr">Belum ada data ${R
 function rpForm(d,lock,k){const c=RP[k],dis=lock?'disabled':'',N=RPD(d,k),Y=+S.year,A=[0,1].map(y=>rpAll(d,k,y)),msg=rpMsg(k);
  let h=`<div class="fh"><h2>${esc(c.nm)} ${esc(P[S.per].n)} ${esc(S.year)}</h2><p>Unduh ${c.sh} dalam format Excel, blok <b>${c.kolom}</b> (kolom A sampai E), salin (Ctrl+C), tempel pada kotak di bawah, lalu klik <b>Proses tempelan</b>. Jumlah dihitung otomatis dengan rumus template dan dibandingkan dengan yang Anda tempel. Nilai pada tabel masih bisa diperbaiki manual.</p></div>
  <section class="tb"><h5 class="th">Tempel ${c.sh} dari Excel</h5><textarea id="rptx-${k}" rows="5" style="width:100%" placeholder="Tempel di sini (Ctrl+V)" ${dis}>${esc(rpTx(k))}</textarea>
- <div class="row"><button class="pri" data-rpb="${k}.p" ${dis}>Proses tempelan</button><button data-nrb="f" ${dis}>Isi otomatis ke Prosedur analitik</button><button data-rpb="${k}.c" ${dis}>Kosongkan ${c.sh}</button></div><p id="${k}-msg" class="${msg[0]==='!'?'e':'g'}">${esc(msg.replace(/^!/,''))}</p></section>
+ <div class="row"><button class="pri" data-rpb="${k}.p" ${dis}>Proses tempelan</button><button data-nrb="f" ${dis} title="Mengisi dan menautkan ulang seluruh isian Prosedur analitik dari Neraca, LRA, LO, LPE, dan Neraca Percobaan">Isi ulang Prosedur analitik dari laporan face</button><button data-rpb="${k}.c" ${dis}>Kosongkan ${c.sh}</button></div><p id="${k}-msg" class="${msg[0]==='!'?'e':'g'}">${esc(msg.replace(/^!/,''))}</p></section>
  <section class="tb"><h5 class="th">Pemeriksaan ${c.sh}</h5><div id="${k}-chk">${rpChkHtml(d,k)}</div></section>
  <section class="tb"><h5 class="th">Isi ${c.sh}</h5><div class="wrap"><table class="rk nrt"><tr><th>Uraian</th><th class="n">${Y}</th><th class="n">${Y-1}</th><th class="n">Kenaikan (penurunan)</th><th class="n">%</th></tr>`;
  c.L.forEach(([id,nm,t])=>{
@@ -1210,7 +1210,7 @@ function paForm(d,lock){const dis=lock?'disabled':'',N=PAD(d);
  let h=`<div class="fh"><h2>Neraca Percobaan Akrual ${esc(P[S.per].n)} ${esc(S.year)}</h2><p>Unggah <b>PDF</b> laporan <b>Neraca Percobaan (Basis Akrual)</b> tingkat satker (semua halaman), atau salin seluruh teks laporan lalu tempel. Seluruh akun beserta debet dan kreditnya dibaca. Akun yang tidak ada di satker ini tidak perlu ditambahkan. Hasilnya dipakai untuk mengisi Saldo Neraca Percobaan pada Rincian aset dan persediaan serta Prosedur analitik.</p></div>
  <section class="tb"><h5 class="th">Unggah atau tempel Neraca Percobaan</h5><div class="row"><label>Berkas PDF <input type="file" id="pafile" accept="application/pdf,.pdf" ${dis}></label></div>
  <textarea id="patx" rows="4" style="width:100%" placeholder="Atau tempel teks laporan di sini (Ctrl+V)" ${dis}>${esc(S.paTxt||'')}</textarea>
- <div class="row"><button class="pri" data-pab="p" ${dis}>Proses tempelan</button><button data-nrb="f" ${dis}>Isi otomatis dari Neraca Percobaan dan laporan lain</button><button data-pab="c" ${dis}>Kosongkan Neraca Percobaan</button></div><p id="pa-msg" class="${(S.paMsg||'')[0]==='!'?'e':'g'}">${esc((S.paMsg||'').replace(/^!/,''))}</p></section>
+ <div class="row"><button class="pri" data-pab="p" ${dis}>Proses tempelan</button><button data-nrb="f" ${dis} title="Mengisi dan menautkan ulang seluruh isian Prosedur analitik dari Neraca, LRA, LO, LPE, dan Neraca Percobaan">Isi ulang Prosedur analitik dari laporan face</button><button data-pab="c" ${dis}>Kosongkan Neraca Percobaan</button></div><p id="pa-msg" class="${(S.paMsg||'')[0]==='!'?'e':'g'}">${esc((S.paMsg||'').replace(/^!/,''))}</p></section>
  <section class="tb"><h5 class="th">Pemeriksaan Neraca Percobaan${N.per?' (per '+esc(N.per)+')':''}</h5><div id="pa-chk">${paChkHtml(d)}</div></section>${paMapHtml(d)}`;
  if(paHas(d)){const sd=N.r.reduce((q,x)=>q+x[2],0),sk=N.r.reduce((q,x)=>q+x[3],0);
   h+=`<section class="tb"><details><summary><b>Daftar akun (${N.r.length} akun)</b></summary><div class="wrap"><table class="rk nrt"><tr><th>Akun</th><th>Uraian</th><th class="n">Debet</th><th class="n">Kredit</th></tr>`+N.r.slice().sort((a,b)=>a[0]<b[0]?-1:1).map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="n">${fm(x[2])}</td><td class="n">${fm(x[3])}</td></tr>`).join('')+`<tr class="nrt2"><td></td><td><b>JUMLAH</b></td><td class="n"><b>${fm(sd)}</b></td><td class="n"><b>${fm(sk)}</b></td></tr></table></div></details></section>`}
@@ -1250,6 +1250,76 @@ function seedPa(o,r){
  const sd=rows.reduce((q,x)=>q+x[2],0),sk=rows.reduce((q,x)=>q+x[3],0);
  if(sd>sk)add('391111','Ekuitas',0,sd-sk);else add('391111','Ekuitas',sk-sd,0);
  return{r:rows,tot:[rows.reduce((q,x)=>q+x[2],0),rows.reduce((q,x)=>q+x[3],0)],per:'31 OKTOBER '+S.year,tgl:'',cat:''}}
+/* ===== Cadangan dan pemulihan ===== */
+const BAKC={daftar:null,jadwal:undefined,folder:'',maks:30,msg:'',busy:false};
+async function sha256hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function bakSat(c){const e=get(c),p={};PARTS.forEach(k=>{p[k]=CL(getPart(e,k))});if(e.hasil)p.hasil=CL(e.hasil);return p}
+async function bakBuild(codes){const sat={};codes.forEach(c=>{const s=SAT.find(x=>x.c===c);sat[c]={n:s?s.n:'',p:bakSat(c)}});
+ return{fmt:'desk-lk-p2',v:1,app:VERSI,pk:PK(),waktu:new Date().toISOString(),jum:codes.length,sat,sha:await sha256hex(JSON.stringify(sat))}}
+const bakStamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`};
+async function bakDownload(codes,tag){const o=await bakBuild(codes),name=`cadangan-desk-lk-${PK()}${codes.length===1?'-'+codes[0]:''}${tag?'-'+tag:''}-${bakStamp()}.json`,blob=new Blob([JSON.stringify(o)],{type:'application/json'});
+ if(DL){try{await DL.save({filename:name,data:blob});return name}catch(e){}}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return name}
+async function bakParse(text,needSha){let o;try{o=JSON.parse(text)}catch(e){throw new Error('Berkas bukan cadangan Desk LK yang valid (isi tidak terbaca).')}
+ if(!o||o.fmt!=='desk-lk-p2'||!o.sat||typeof o.sat!=='object')throw new Error('Berkas bukan cadangan Desk LK Ditjen P2.');
+ if(needSha!==false&&o.sha&&await sha256hex(JSON.stringify(o.sat))!==o.sha)throw new Error('Berkas cadangan rusak atau telah diubah (sidik jari tidak cocok). Gunakan berkas asli.');
+ return o}
+function bakDiff(o,only){const df={};Object.keys(o.sat).forEach(c=>{if(only&&c!==only)return;if(!SAT.some(s=>s.c===c))return;const cur=bakSat(c),fp=o.sat[c].p||{};
+  const ch=Object.keys(fp).filter(k=>(PARTS.indexOf(k)>=0||k==='hasil')&&J_(fp[k])!==J_(cur[k]));if(ch.length)df[c]=ch});return df}
+const BAKNM={meta:'Umum',an:'Prosedur analitik',as:'Rincian aset',ps:'Rincian persediaan',tl:'Telaah',nr:'Neraca',lr:'LRA face',la:'LRA per akun',lo:'LO',le:'LPE',pa:'Neraca Percobaan',hasil:'Hasil reviu'};
+function bakApplyLocal(o,c,parts){const e=get(c);parts.forEach(k=>{const d=CL(o.sat[c].p[k]);
+  if(k==='hasil'){e.hasil=normHasil(d);HDIRTY.add(c)}
+  else{if(k==='meta'){d.st=e.meta.st;d.sub=e.meta.sub}setPart(e,k,d)}});touch(c)}
+function bakPkOk(o){return o.pk===PK()||(toast(`Berkas ini untuk periode ${o.pk}, sedangkan desk yang terbuka ${PK()}. Pindah ke periode yang sesuai dahulu.`),false)}
+/* satker: pulihkan data sendiri */
+async function bakSatRestore(o,sumber){const c=S.sat;if(!bakPkOk(o))return;
+ if(!o.sat[c]){toast(`Berkas ini tidak memuat data satker ${c}.`);return}
+ const df=bakDiff(o,c)[c];if(!df||!df.length){toast('Tidak ada perbedaan antara berkas dan data saat ini.',1);return}
+ if(!confirm(`Pulihkan data satker ${c} dari ${sumber}?\n\nBagian yang akan diganti: ${df.map(k=>BAKNM[k]||k).join(', ')}.\n\nSalinan data Anda saat ini diunduh lebih dahulu sebagai pengaman.`))return;
+ try{await bakDownload([c],'sebelum-pemulihan')}catch(e){}
+ bakApplyLocal(o,c,df.filter(k=>k!=='hasil'));save();render();toast(`Data dipulihkan (${df.length} bagian). Periksa kembali isian. Perubahan disimpan otomatis.`,1)}
+async function bakSatFile(f){try{const o=await bakParse(await f.text());await bakSatRestore(o,'berkas '+f.name)}catch(e){toast(e.message||String(e))}}
+function lokalKey(){return'p2-lokal-'+PK()+'-'+S.sat}
+let lokalT=null;
+function lokalJadwal(){if(MODE!=='gas'||!ME||ME.peran!=='satker')return;clearTimeout(lokalT);lokalT=setTimeout(()=>{try{const c=S.sat;if(!c||!E[c])return;localStorage.setItem(lokalKey(),JSON.stringify({fmt:'desk-lk-p2',v:1,pk:PK(),waktu:new Date().toISOString(),sat:{[c]:{n:'',p:bakSat(c)}}}))}catch(e){}},1500)}
+function lokalBaca(){try{const s=localStorage.getItem(lokalKey());return s?JSON.parse(s):null}catch(e){return null}}
+function lokalHapus(){try{Object.keys(localStorage).filter(k=>k.indexOf('p2-lokal-')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+function bakSatCard(d,lock){const L=lokalBaca(),dis=lock?'disabled':'';
+ return`<section class="tb"><h5 class="th">Cadangan data saya</h5><small>Simpan salinan seluruh isian satker ini ke komputer Anda. Berkas ini dapat dipakai memulihkan isian bila ada kendala.</small>
+ <div class="row" style="margin-top:8px"><button id="baksdl">Unduh cadangan data saya</button><label class="fbtn ${lock?'off':''}">Pulihkan dari berkas <input type="file" id="baksfile" accept=".json,application/json" ${dis} hidden></label>${L&&L.sat&&L.sat[S.sat]&&MODE==='gas'?`<button id="baksloc" ${dis}>Pulihkan dari salinan otomatis perangkat (${wkt(L.waktu)})</button>`:''}</div>
+ ${MODE==='gas'?'<small>Aplikasi juga menyimpan salinan otomatis di browser ini setiap kali Anda mengisi. Salinan ini dihapus saat Anda menekan Keluar.</small>':''}${lock?'<small>Pemulihan tidak tersedia karena data terkunci.</small>':''}</section>`}
+/* Eselon I */
+async function bakLoad(){if(MODE!=='gas')return;BAKC.busy=true;render();try{const j=await api('cadangan',{op:'daftar'});BAKC.daftar=j.daftar;BAKC.jadwal=j.jadwal;BAKC.folder=j.folder;BAKC.maks=j.maks;BAKC.msg=''}catch(e){BAKC.msg='!'+(e.pesan||'Gagal memuat daftar cadangan.')}BAKC.busy=false;render()}
+async function bakBuat(){if(BAKC.busy)return;BAKC.busy=true;BAKC.msg='Membuat salinan di Google Drive. Proses ini dapat memakan waktu setengah menit...';render();
+ try{const j=await api('cadangan',{op:'buat'});BAKC.msg='Cadangan dibuat: '+j.baru.nama;BAKC.busy=false;await bakLoad();BAKC.msg='Cadangan dibuat: '+j.baru.nama;render()}catch(e){BAKC.busy=false;BAKC.msg='!'+(e.pesan||'Gagal membuat cadangan.');render()}}
+async function bakFileEs(f){try{const o=await bakParse(await f.text());if(!bakPkOk(o))return;const df=bakDiff(o),sel={};Object.keys(df).forEach(c=>sel[c]=true);S.bak={nm:f.name,o,df,sel,waktu:o.waktu};render()}catch(e){S.bak={err:e.message||String(e)};render()}}
+async function bakApplyEs(){const B=S.bak;if(!B||!B.o)return;const codes=Object.keys(B.sel).filter(c=>B.sel[c]&&B.df[c]);
+ if(!codes.length){toast('Pilih satker yang akan dipulihkan.');return}
+ if(!confirm(`Pulihkan ${codes.length} satker dari berkas ${B.nm}?\n\nIsian satker yang dipilih akan diganti dengan isi berkas. Status kirim dan status reviu tidak berubah. Salinan data saat ini diunduh lebih dahulu sebagai pengaman.`))return;
+ BAKC.msg='Mengunduh salinan pengaman...';render();try{await bakDownload(codes,'sebelum-pemulihan')}catch(e){}
+ let ok=0,gagal=[];const pk=PK();
+ for(const c of codes){BAKC.msg=`Memulihkan ${ok+gagal.length+1} dari ${codes.length} satker (${c})...`;render();
+  try{if(MODE==='gas'){const parts={};B.df[c].forEach(k=>{parts[k]=B.o.sat[c].p[k]});await api('pulihkan',{pk,kode:c,parts})}else{bakApplyLocal(B.o,c,B.df[c]);save()}ok++}
+  catch(e){gagal.push(c+': '+(e.pesan||e.message||e))}}
+ if(MODE==='gas'){try{await gasLoad(true)}catch(e){}}
+ BAKC.msg=(gagal.length?'!':'')+`${ok} satker dipulihkan${gagal.length?`, ${gagal.length} gagal: ${gagal.join('; ')}`:''}.`;S.bak=null;render()}
+function bakEsHtml(){const g=MODE==='gas',C=BAKC,B=S.bak,msg=C.msg||'';
+ let h=`<div class="fh"><h2>Cadangan dan pemulihan</h2><p>Tiga lapis pengaman: salinan otomatis harian di Google Drive, unduhan data seluruh satker ke berkas, dan pemulihan dari berkas tersebut.</p></div>`;
+ if(g){const ls=(C.daftar||[]).map(x=>`<tr><td>${wkt(x.t)}</td><td>${esc(x.nama)}</td><td><a href="${esc(x.url)}" target="_blank" rel="noopener">Buka di Drive</a></td></tr>`).join('');
+  h+=`<section class="tb"><h5 class="th">1. Cadangan otomatis di Google Drive</h5>
+  <p>${C.jadwal===true?'<span class="g">Terjadwal: salinan seluruh data dibuat setiap hari sekitar pukul 01.00</span>':C.jadwal===false?'<span class="e">Belum terjadwal.</span> Buka Apps Script, pilih fungsi <b>pasangCadanganHarian</b>, klik Run satu kali, lalu setujui izin.':C.daftar?'Status jadwal tidak dapat dibaca.':'Klik Muat daftar untuk melihat cadangan.'} ${C.maks?`(menyimpan ${C.maks} salinan terbaru)`:''}</p>
+  <div class="row"><button class="pri" id="bakmk" ${C.busy?'disabled':''}>Buat cadangan sekarang</button><button id="bakls" ${C.busy?'disabled':''}>${C.daftar?'Muat ulang daftar':'Muat daftar'}</button>${C.folder?`<a href="${esc(C.folder)}" target="_blank" rel="noopener">Buka folder cadangan</a>`:''}</div>
+  ${C.daftar?`<div class="wrap" style="margin-top:8px"><table class="rk"><tr><th>Waktu</th><th>Nama salinan</th><th></th></tr>${ls||'<tr><td colspan="3"><small>Belum ada cadangan.</small></td></tr>'}</table></div>`:''}
+  <small>Memulihkan dari salinan Drive: buka salinan, lalu pakai sebagai spreadsheet pengganti atau salin sheet Data ke spreadsheet utama. Untuk memulihkan satker tertentu, gunakan langkah 3.</small></section>`}
+ else h+=`<section class="tb"><h5 class="th">1. Cadangan otomatis di Google Drive</h5><small>Tersedia pada mode server (Apps Script). Pada mode ini gunakan unduhan data di langkah 2.</small></section>`;
+ h+=`<section class="tb"><h5 class="th">2. Unduh data seluruh satker</h5><p>Satu berkas berisi seluruh isian ${SAT.length} satker periode ${esc(P[S.per].n)} ${esc(S.year)}, lengkap dengan sidik jari SHA-256 untuk memastikan berkas tidak berubah. Simpan di tempat yang aman.</p><div class="row"><button class="pri" id="bakdl">Unduh data seluruh satker</button></div></section>`;
+ h+=`<section class="tb"><h5 class="th">3. Pulihkan dari berkas</h5><p>Pilih berkas cadangan. Sistem membandingkannya dengan data saat ini, lalu Anda memilih satker yang akan dipulihkan.</p><div class="row"><label class="fbtn">Pilih berkas cadangan <input type="file" id="bakfile" accept=".json,application/json" hidden></label></div>`;
+ if(B&&B.err)h+=`<p class="e">${esc(B.err)}</p>`;
+ else if(B){const cs=Object.keys(B.df).sort(),tot=Object.keys(B.o.sat).length;
+  h+=`<p class="sumr">Berkas <b>${esc(B.nm)}</b> dibuat ${wkt(B.waktu)} (versi aplikasi ${esc(B.o.app||'-')}), memuat ${tot} satker. <b class="${cs.length?'w':'g'}">${cs.length} satker berbeda</b> dengan data saat ini.</p>`;
+  if(cs.length)h+=`<div class="row"><button id="baksel1">Pilih semua</button><button id="baksel0">Kosongkan pilihan</button><span class="sp"></span><button class="pri" id="bakgo" ${C.busy?'disabled':''}>Pulihkan satker terpilih</button></div><div class="wrap"><table class="rk"><tr><th></th><th>Satker</th><th>Bagian yang berbeda</th></tr>${cs.map(c=>{const s=SAT.find(x=>x.c===c);return`<tr><td><input type="checkbox" data-bks="${esc(c)}" ${B.sel[c]?'checked':''} aria-label="Pilih ${esc(c)}"></td><td>${esc(c)} - ${esc(s?s.n:'')}</td><td>${B.df[c].map(k=>esc(BAKNM[k]||k)).join(', ')}</td></tr>`}).join('')}</table></div>`;
+  else h+='<p class="g">Data saat ini sudah sama dengan isi berkas.</p>'}
+ h+=`</section>${msg?`<div class="msg ${msg[0]==='!'?'':'ok'}">${esc(msg.replace(/^!/,''))}</div>`:''}`;return h}
 const MAXEX=20,MINEX=5;
 const blank=()=>({akun:'',ket:'',nilai:null});
 const A=(d,t)=>d.an[t.id]||(d.an[t.id]={v:t.rows.map(()=>null),ex:[]});
@@ -1431,7 +1501,7 @@ async function flushAll(){const cs=[...dirty];dirty.clear();if(!cs.length)return
 window.addEventListener('beforeunload',e=>{if(live()&&(dirty.size||FLUSHING||ft)){e.preventDefault();e.returnValue=''}});
 function scheduleFlush(){clearTimeout(ft);setSync('Menyimpan...');ft=setTimeout(()=>{ft=null;Qp=Qp.then(flushAll)},900)}
 function flushNow(){clearTimeout(ft);ft=null;Qp=Qp.then(flushAll);return Qp}
-function save(){autoAnSat();if(live()){scheduleFlush();return}try{localStorage.setItem('p2-desk-v3',JSON.stringify(store))}catch(e){}}
+function save(){autoAnSat();lokalJadwal();if(live()){scheduleFlush();return}try{localStorage.setItem('p2-desk-v3',JSON.stringify(store))}catch(e){}}
 function saveLocalCfg(){try{localStorage.setItem('p2-cfg',JSON.stringify({cfg:CFG,sat:SAT}))}catch(e){}}
 let rt=null,STALE=false;
 function onData(){clearTimeout(rt);rt=setTimeout(()=>{const a=document.activeElement,typing=a&&$('#app')&&$('#app').contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName);
@@ -1527,7 +1597,7 @@ function testHtml(t,d,lock){
  <table class="ft">${rows}<tr><td class="lb"><b>Selisih</b><span class="sb2" data-stt="${t.id}"></span></td><td class="vc"><b data-sel="${t.id}"></b></td></tr></table>
  <div class="pan" data-pan="${t.id}" hidden>
   <div class="ph">Penjelasan selisih (pengungkapan dalam CaLK)</div>
-  <p class="hint" data-hint="${t.id}"></p>
+  <div class="hint" data-hint="${t.id}"></div>
   <div class="wrap"><table class="ex"><tr><th></th><th>Akun / uraian pembentuk selisih</th><th>Penjelasan</th><th class="n">Nilai</th></tr>${ex}</table></div>
   <div class="sm"><span>Selisih: <b data-sl="${t.id}"></b></span><span>Total pembentuk: <b data-tot="${t.id}"></b></span><span>Sisa (selisih dikurangi total): <b data-sisa="${t.id}"></b></span><span class="sp"></span><button data-add="${t.id}" ${lock||nrow>=MAXEX?'disabled':''}>Tambah baris (${nrow}/${MAXEX})</button></div>
  </div></section>`}
@@ -1543,9 +1613,9 @@ function anForm(d,lock){
 function signHint(t,a,e){const v=t.rows.map((_,i)=>a.v[i]||0),c=v.map((_,i)=>{const w=v.slice();w[i]+=1;return t.f(w)-e.sel}),P=[],M=[];
  t.rows.forEach((l,i)=>{if(c[i]>0)P.push(lab(l));else if(c[i]<0)M.push(lab(l))});
  const pos=e.sel>0,sg=pos?'positif':'negatif',lw=pos?'negatif':'positif';
- let h=`<b>Cara mengisi:</b> selisih ${fm(e.sel)} bernilai <b>${sg}</b>. Isi nilai pembentuk bertanda <b>${sg}</b> untuk transaksi yang menyebabkan selisih ini, sehingga total pembentuk sama dengan ${fm(e.sel)}. Transaksi yang arahnya berlawanan diisi bertanda ${lw}.`;
- if(P.length&&M.length)h+=` Selisih = ${P.map(esc).join(' + ')} dikurangi ${M.map(esc).join(' dan ')}. Selisih positif berarti ${P.map(esc).join(', ')} lebih besar, selisih negatif berarti sebaliknya.`;
+ let h=`<b>Selisih ${fm(e.sel)} (${sg}).</b> Isi nilai pembentuk bertanda <b>${sg}</b> sampai Sisa menjadi 0. Transaksi yang arahnya berlawanan diisi ${lw}.`;
  if(e.tot!==0&&e.sisa!==0&&e.tot===-e.sel)h+=` <span class="e">Total pembentuk ${fm(e.tot)} sama dengan selisih bila tandanya dibalik. Coba ubah tanda nilai menjadi ${sg}.</span>`;
+ if(P.length&&M.length)h+=`<details><summary>Arti tanda selisih</summary>Selisih = ${P.map(esc).join(' + ')} dikurangi ${M.map(esc).join(' dan ')}. Selisih positif berarti ${P.map(esc).join(', ')} lebih besar; selisih negatif berarti sebaliknya.</details>`;
  return h}
 function refreshTest(t){
  const d=get(S.sat),e=ev(t,A(d,t)),q=s=>document.querySelector(`[${s}="${t.id}"]`),se=q('data-sel');if(!se)return;
@@ -1595,6 +1665,8 @@ function sigCard(d,dis){
  <div><h6>PJ Laporan Keuangan</h6>${f('Nama','pj.nama',d.meta.pj.nama)}${f('NIP','pj.nip',d.meta.pj.nip)}</div>
  <div><h6>Ketua SKI (mereviu laporan)</h6>${f('Nama','ketua.nama',d.meta.ketua.nama)}${f('NIP','ketua.nip',d.meta.ketua.nip)}</div>
  <div><h6>Anggota SKI (mereviu laporan)</h6>${f('Nama','anggota.nama',d.meta.anggota.nama)}${f('NIP','anggota.nip',d.meta.anggota.nip)}</div></div></section>`}
+function modBadge(d,m){if(m==='nr'){const n=['nr','lr','la','lo','le','pa'].filter(k=>k==='nr'?nrHas(d):k==='lr'?lrHas(d):k==='la'?laHas(d):k==='pa'?paHas(d):rpHas(d,k)).length;return`<span class="bd ${n===6?'g':'n'}" title="Laporan face yang sudah diisi">${n}/6</span>`}
+ const n=issues(d).filter(x=>x.mod===m).length;return n?`<span class="bd" title="${n} item belum sesuai">${n}</span>`:'<span class="bd g" title="Tidak ada item yang belum sesuai">&#10003;</span>'}
 function viewSat(){
  if(!ready())return'<p>Memuat data dari penyimpanan bersama...</p>';
  const d=get(S.sat),f=flags(d),st=eff(d),locked=st==='Submit'||st==='Disetujui',ro=!canWrite(),lock=locked||ro;
@@ -1603,10 +1675,11 @@ function viewSat(){
  return`<div class="row"><label>Satker <select id="sat" ${MODE==='gas'&&ME&&ME.peran==='satker'?'disabled':''}>${SAT.map(s=>`<option value="${esc(s.c)}" ${s.c===S.sat?'selected':''}>${esc(s.c)} - ${esc(s.n)}</option>`).join('')}</select></label>${bd(st)}<span class="sp"></span><button id="pdfS">Unduh PDF satker</button></div>
  ${issCard(d)}
  ${silCard(d)}
- <div class="tabs">${MOD.map(m=>`<button class="${S.mod===m[0]?'on':''}" data-mod="${m[0]}">${m[1]}</button>`).join('')}</div>
+ <div class="tabs">${MOD.map(m=>`<button class="${S.mod===m[0]?'on':''}" data-mod="${m[0]}">${m[1]}${modBadge(d,m[0])}</button>`).join('')}</div>
  ${body}
  ${sigCard(d,lock?'disabled':'')}
  ${MODE==='gas'?arsipCard(S.sat):''}
+ ${bakSatCard(d,lock)}
  ${MODE==='gas'?hasilCard(S.sat):''}
  <div class="row" style="margin-top:12px"><span>${f.t} item perlu perhatian, ${f.m} belum dijelaskan.</span><span class="sp"></span>${note}</div>
  ${S.msg?`<div class="msg ${S.msg[0]==='!'?'':'ok'}">${esc(S.msg.replace(/^!/,''))}</div>`:''}
@@ -1649,8 +1722,8 @@ function cfgPanel(){const adm=canAdmin(),dis=adm?'':'disabled',f=(l,p,v)=>`<labe
 function viewRekap(){
  if(!ready())return'<p>Memuat data dari penyimpanan bersama...</p>';
  const list=pool(),all=SAT.map(s=>get(s.c)),sent=all.filter(SENT).length,ok=all.filter(d=>eff(d)==='Disetujui').length;
- const tabs=[['st','Status satker'],['as','Rincian aset'],['ps','Rincian persediaan'],['an','Prosedur analitik'],['tl','Telaah laporan keuangan'],['nr','Neraca face'],['lr','LRA face'],['la','LRA per akun'],['lo','LO'],['le','LPE'],['pa','Neraca Percobaan'],['sl','Pengecekan silang']];if(MODE==='gas')tabs.push(['lg','Log dan akun']);
- let body=S.rk==='lg'?viewLog():S.rk==='st'?viewStatus():S.rk==='an'?rekAnHtml(list):S.rk==='tl'?tlRekHtml(list):S.rk==='nr'?nrRekHtml(list):S.rk==='lr'?lrRekHtml(list):S.rk==='la'?laRekHtml(list):S.rk==='lo'||S.rk==='le'?rpRekHtml(list,S.rk):S.rk==='pa'?paRekHtml(list):S.rk==='sl'?silRekHtml(list):rekMutHtml(list,S.rk);
+ const tabs=[['st','Status satker'],['as','Rincian aset'],['ps','Rincian persediaan'],['an','Prosedur analitik'],['tl','Telaah laporan keuangan'],['nr','Neraca face'],['lr','LRA face'],['la','LRA per akun'],['lo','LO'],['le','LPE'],['pa','Neraca Percobaan'],['sl','Pengecekan silang'],['cd','Cadangan']];if(MODE==='gas')tabs.push(['lg','Log dan akun']);
+ let body=S.rk==='cd'?bakEsHtml():S.rk==='lg'?viewLog():S.rk==='st'?viewStatus():S.rk==='an'?rekAnHtml(list):S.rk==='tl'?tlRekHtml(list):S.rk==='nr'?nrRekHtml(list):S.rk==='lr'?lrRekHtml(list):S.rk==='la'?laRekHtml(list):S.rk==='lo'||S.rk==='le'?rpRekHtml(list,S.rk):S.rk==='pa'?paRekHtml(list):S.rk==='sl'?silRekHtml(list):rekMutHtml(list,S.rk);
  return`<div class="fh"><h2>Rekap Eselon I - ${P[S.per].n} ${S.year}</h2><p>Dikonsolidasikan langsung dari isian ${SAT.length} satker: ${sent} sudah mengirim, ${ok} disetujui.</p></div>
  <div class="row"><label><input type="checkbox" id="onlysub" ${S.onlySub?'checked':''}> Hanya satker yang sudah mengirim</label><span class="sp"></span><button id="pdfE" class="pri">Unduh PDF rekap Eselon I</button></div>
  ${cfgPanel()}
@@ -1798,7 +1871,7 @@ $('#p').innerHTML=Object.entries(P).map(([k,v])=>`<option value="${k}" ${k===S.p
 $('#p').onchange=e=>changePk(()=>{S.per=e.target.value});
 $('#y').onchange=e=>changePk(()=>{S.year=e.target.value});
 $('#pw').onclick=()=>{SCR='pw';LOGMSG='';render()};
-$('#out').onclick=async()=>{try{await flushNow()}catch(e){}keluarLokal('')};
+$('#out').onclick=async()=>{try{await flushNow()}catch(e){}lokalHapus();keluarLokal('')};
 $('#app').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
  if(f.id==='lf'){const u=f.u.value.trim(),p=f.p.value;LOGMSG='';const b=f.querySelector('button');b.disabled=true;b.textContent='Memeriksa...';try{await gasLogin(u,p)}catch(err){LOGMSG=err.pesan||'Gagal masuk.';render()}return}
  if(f.id==='pwf'){const paksa=SCR==='pwF',baru=f.b.value;if(baru!==f.b2.value){LOGMSG='Pengulangan password baru tidak sama.';render();return}
@@ -1812,10 +1885,17 @@ $('#app').addEventListener('click',async e=>{const t=e.target;
  if(t.dataset.fc){S.fc=t.dataset.fc;render()}
  if(t.dataset.lab){const b=t.dataset.lab;if(b==='p')laProcess(S.laTxt||'');else if(b==='c')laClear()}
  if(t.dataset.pab){const b=t.dataset.pab;if(b==='p')paProcess(S.paTxt||'');else if(b==='c')paClear()}
+ if(t.id==='bakmk')bakBuat();else if(t.id==='bakls')bakLoad();
+ if(t.id==='bakdl'){try{t.disabled=true;const n=await bakDownload(SAT.map(x=>x.c));toast('Cadangan diunduh: '+n,1)}catch(err){toast('Gagal membuat cadangan: '+(err.message||err))}t.disabled=false}
+ if(t.id==='baksdl'){try{const n=await bakDownload([S.sat]);toast('Cadangan diunduh: '+n,1)}catch(err){toast('Gagal membuat cadangan: '+(err.message||err))}}
+ if(t.id==='baksloc'){const L=lokalBaca();if(L)bakSatRestore(L,'salinan otomatis perangkat ini')}
+ if(t.id==='baksel1'&&S.bak){Object.keys(S.bak.df).forEach(c=>S.bak.sel[c]=true);render()}
+ if(t.id==='baksel0'&&S.bak){S.bak.sel={};render()}
+ if(t.id==='bakgo')bakApplyEs();
  if(t.dataset.rpb){const [k,b]=t.dataset.rpb.split('.');if(b==='p')rpProcess(k);else if(b==='c')rpClear(k)}
  if(t.dataset.lrb){const b=t.dataset.lrb;if(b==='p')lrProcess();else if(b==='c')lrClear()}
  if(t.dataset.nrb){const b=t.dataset.nrb;if(b==='p')nrProcess();else if(b==='f')nrFillAn();else if(b==='c')nrClear()}
- if(t.dataset.rk){S.rk=t.dataset.rk;render();if(S.rk==='lg'&&!LOGV.log)loadLog()}
+ if(t.dataset.rk){S.rk=t.dataset.rk;render();if(S.rk==='lg'&&!LOGV.log)loadLog();if(S.rk==='cd'&&MODE==='gas'&&!BAKC.daftar&&!BAKC.busy)bakLoad()}
  if(t.id==='lgload')loadLog();
  if(t.dataset.pnadd!==undefined){if(CFG.penelaah.length<30)CFG.penelaah.push({bid:'LK',tim:'',nama:'',nip:''});OPEN.add('cfg');render()}
  if(t.dataset.pndel!==undefined){CFG.penelaah.splice(+t.dataset.pndel,1);OPEN.add('cfg');render()}
@@ -1869,7 +1949,7 @@ $('#app').addEventListener('input',e=>{const el=e.target;if(el.id==='qs'){S.q=el
  if(el.dataset.m){const m=touch(S.sat).meta,[a,b]=el.dataset.m.split('.');m[a][b]=el.value;save();return}
  if(el.dataset.cfg){const q=el.dataset.cfg.split('.');if(q[0]==='pj'){CFG.pj=normPj(CFG.pj);CFG.pj[q[1]][q[2]]=el.value}else CFG[q[0]][q[1]]=el.value;if(MODE==='demo')saveLocalCfg()}});
 $('#app').addEventListener('change',async e=>{const el=e.target;
- if(el.id==='pafile'){const f=el.files&&el.files[0];if(f)paFile(f);el.value='';return}if(el.id==='paesfile'){const f=el.files&&el.files[0];if(f)paEsFile(f);el.value='';return}if(el.id==='lafile'){const f=el.files&&el.files[0];if(f)laFile(f);el.value='';return}
+ if(el.id==='bakfile'){const f=el.files&&el.files[0];if(f)bakFileEs(f);el.value='';return}if(el.id==='baksfile'){const f=el.files&&el.files[0];if(f)bakSatFile(f);el.value='';return}if(el.dataset.bks&&S.bak){S.bak.sel[el.dataset.bks]=el.checked;return}if(el.id==='pafile'){const f=el.files&&el.files[0];if(f)paFile(f);el.value='';return}if(el.id==='paesfile'){const f=el.files&&el.files[0];if(f)paEsFile(f);el.value='';return}if(el.id==='lafile'){const f=el.files&&el.files[0];if(f)laFile(f);el.value='';return}
  if(el.type==='file'&&el.dataset.up){const f=el.files&&el.files[0];el.value='';await gasUpload(f,el.dataset.up);return}
  if(el.dataset.tl){TL(touch(S.sat)).j[el.dataset.tl]=el.value;save();tlRefresh();return}
  else if(el.dataset.tn){const n=pn(el.value);el.value=n==null?'':fm(n)}
@@ -2113,6 +2193,7 @@ ${gc('tip','Periksa dua kotak ini sampai kotak merah hilang. Itu tandanya lapora
 <p>Penelaah Eselon I, Penanggung Jawab, dan Mengetahui diisi oleh Eselon I.</p>
 ${gol(['Pastikan kotak "item belum sesuai" sudah kosong.','Klik <b>Kirim ke Eselon I</b> di bagian bawah.','Aplikasi membuat PDF laporan, menyimpannya ke arsip Drive Eselon I, dan menampilkan sidik jari berkas (SHA-256).','Status berubah menjadi <b>Menunggu reviu</b> dan semua isian <b>terkunci</b>.'])}
 ${gc('warn','Setelah dikirim Anda tidak dapat mengubah isian. Bila ada kesalahan, minta Eselon I mengembalikan laporan (status Perlu Perbaikan).')}`},
+{t:'Cadangan data saya',m:2,h:()=>`${gul(['Di bagian bawah tampilan Input ada kotak <b>Cadangan data saya</b>.','Klik <b>Unduh cadangan data saya</b> sebelum perubahan besar atau sebelum menutup pekerjaan.','Bila isian hilang atau salah, klik <b>Pulihkan dari berkas</b>, atau <b>Pulihkan dari salinan otomatis perangkat</b> (browser menyimpan salinan terakhir setiap Anda mengisi).'])}${gc('info','Salinan otomatis di browser dihapus saat Anda menekan Keluar. Unduh cadangan bila bekerja di komputer bersama.')}`},
 {t:'Cetak, tanda tangan, dan unggah bukti',m:5,h:()=>`${gol(['Klik <b>Unduh PDF satker</b>, lalu cetak.','Penandatangan membubuhkan tanda tangan basah.','Pindai (scan) hasilnya.','Pada kartu <b>Arsip dan bukti</b>, unggah scan sebagai <b>Scan laporan bertanda tangan</b>.','Dokumen pendukung lain (BAST, berita acara, dan sejenisnya) diunggah sebagai <b>Dokumen pendukung</b>.'])}
 ${gul(['Format yang diterima: PDF, JPG, dan PNG, maksimal 6 MB per berkas. Kecilkan ukuran bila ditolak.','Setiap berkas disimpan dengan sidik jari SHA-256 sehingga keasliannya dapat diperiksa kemudian.'])}
 ${gc('info','Arsip dan bukti dapat diunggah juga setelah laporan terkirim, jadi tidak perlu menunggu laporan terkunci.')}`},
@@ -2140,6 +2221,7 @@ ${gc('warn','Begitu disimpan dengan centang final, catatan langsung terlihat ole
 <table class="gt"><tr><th>Pilihan</th><th>Akibatnya</th></tr><tr><td>Menunggu reviu</td><td>Tidak ada putusan. Laporan tetap terkunci</td></tr><tr><td>Perlu Perbaikan</td><td>Isian satker terbuka kembali. Satker memperbaiki dan mengirim ulang (pengiriman ke-2 dan seterusnya)</td></tr><tr><td>Disetujui</td><td>Selesai. Laporan terkunci permanen</td></tr></table>
 ${gc('tip','Tulis hasil reviu dan tandai final <b>sebelum</b> memilih Perlu Perbaikan, supaya satker langsung melihat apa yang harus diperbaiki.')}
 ${gc('info','Setiap kirim ulang menghasilkan PDF baru di arsip, sehingga riwayat pengiriman tetap terbaca.')}`},
+{t:'Cadangan dan pemulihan',m:4,h:()=>`${gul(['<b>Cadangan otomatis</b>: pasang sekali dengan menjalankan fungsi <b>pasangCadanganHarian</b> di Apps Script. Setelah itu seluruh data disalin ke folder Drive setiap hari sekitar pukul 01.00, dan 30 salinan terbaru disimpan.','Tab <b>Cadangan</b> pada rekap menampilkan daftar salinan dan tombol <b>Buat cadangan sekarang</b>. Buat satu sebelum perubahan besar.','<b>Unduh data seluruh satker</b> menghasilkan satu berkas dengan sidik jari SHA-256. Simpan di tempat aman.','<b>Pulihkan dari berkas</b>: pilih berkas, centang satker yang berbeda, lalu klik <b>Pulihkan satker terpilih</b>. Salinan data saat ini diunduh otomatis sebelum diganti.'])}${gc('info','Pemulihan tidak mengubah status kirim dan status reviu satker. Setiap pemulihan tercatat pada Log.')}`},
 {t:'PDF dan arsip',m:4,h:()=>`${gul(['<b>Unduh PDF rekap Eselon I</b>: rekap seluruh bagian, tim penelaah, dan hasil reviu per satker, dengan tanda tangan Penelaah, Penanggung Jawab, dan Mengetahui.','<b>Unduh PDF satker</b>: laporan lengkap satu satker.','Seluruh PDF laporan yang dikirim satker diarsipkan otomatis di Google Drive, per periode dan per satker, bersama bukti yang diunggah.'])}
 ${gc('info','Rekap mengikuti centang <b>Hanya satker yang sudah mengirim</b>. Atur dahulu sebelum mengunduh.')}`},
 {t:'Log, akun, dan keamanan',m:5,h:()=>`<p>Tab <b>Log dan akun</b> hanya untuk Eselon I.</p>
@@ -2231,7 +2313,7 @@ $('#app').addEventListener('toggle',e=>{if(!S.gd)return;const d=e.target;if(d.da
 $('#gd').onclick=()=>{S.gd=!S.gd;if(S.gd){GST.role=null;GST.step=0}render();window.scrollTo(0,0)};
 
 
-const VERSI='2026.12.02-3';$('#ft').textContent='Desk LK Ditjen P2 - versi '+VERSI;
+const VERSI='2026.12.03-1';$('#ft').textContent='Desk LK Ditjen P2 - versi '+VERSI;
 /* ===== Tombol mata pada kolom password ===== */
 const EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94M9.9 4.24A10.7 10.7 0 0 1 12 4c7 0 11 7 11 7a19.9 19.9 0 0 1-3.17 4.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>';
