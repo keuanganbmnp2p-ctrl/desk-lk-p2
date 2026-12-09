@@ -1407,8 +1407,8 @@ function rtInsertSilang(){const d=get(S.sat),sel=S.rtSel||{},L=rtList(d).filter(
  L.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(rtSrc(it))} - ${esc(it.nm)}</td><td>${esc(it.why)}</td><td><br></td><td>${esc(rtRek(it))}</td></tr>`).join('')+'</tbody></table><p><br></p>';
  rteIns(h);toast(L.length+' temuan dimasukkan. Lengkapi kolom Penyebab pada tabel.')}
 function rtHtml(d,lock){const l=LM(d),t=TL(d);let h=l.h;if(!h&&t.lamp)h='<p>'+esc(t.lamp).replace(/\n/g,'<br>')+'</p>';h=rteClean(h);
- if(lock)return`<div class="rte ro">${h||'<p><small>Tidak ada catatan.</small></p>'}</div>`;
- return`<div class="rtw"><div class="rtb" role="toolbar" aria-label="Format catatan">${RTB.map(b=>`<button type="button" data-rtc="${b[0]}" title="${b[2]}" aria-label="${b[2]}">${b[1]}</button>`).join('')}<input type="file" id="rtfile" accept="image/*" multiple hidden></div><div class="rte" id="rte" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Catatan telaah" data-ph="Ketik catatan di sini. Anda dapat menempel (Ctrl+V) teks berformat, tabel dari Word atau Excel, dan gambar atau tangkapan layar.">${h}</div><div id="rtm" class="rtm">${rtMeterTxt(h.length)}</div></div>${rtSilang(d)}`}
+ if(lock)return`<div class="rte ro">${h||'<p><small>Tidak ada catatan.</small></p>'}</div>${kspHtml(S.sat,true)}`;
+ return`<div class="rtw"><div class="rtb" role="toolbar" aria-label="Format catatan">${RTB.map(b=>`<button type="button" data-rtc="${b[0]}" title="${b[2]}" aria-label="${b[2]}">${b[1]}</button>`).join('')}<input type="file" id="rtfile" accept="image/*" multiple hidden></div><div class="rte" id="rte" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Catatan telaah" data-ph="Ketik catatan di sini. Anda dapat menempel (Ctrl+V) teks berformat, tabel dari Word atau Excel, dan gambar atau tangkapan layar.">${h}</div><div id="rtm" class="rtm">${rtMeterTxt(h.length)}</div></div>${kspHtml(S.sat)}${rtSilang(d)}`}
 function rtPaste(e){const cd=e.clipboardData;if(!cd)return;e.preventDefault();const html=cd.getData('text/html'),fs=[...cd.files||[]];
  const c=html?rteClean(html):'';
  if(c&&(c.replace(/<[^>]*>/g,'').trim()||/<(table|img)/.test(c))){rteIns(c);return}
@@ -1434,6 +1434,75 @@ function pdfRich(p,h,fallback){const J=p.d;h=rteClean(h);if(!h){p.text(fallback|
   if(T==='P'||T==='H4'){const t=tx(n);if(t)p.text(t,{s:8,b:T==='H4'||boldAll(n),g:1.2});[...n.querySelectorAll('table')].forEach(tbl);[...n.querySelectorAll('img')].forEach(img);return}
   [...n.childNodes].forEach(c=>blk(c))};
  [...doc.body.childNodes].forEach(c=>blk(c));p.y+=1}
+/* ===== Data pendukung Eselon I: ketidaksesuaian kode akun vs kode persediaan (laporan DJPb) ===== */
+let KSP={},KSPI=null,KSPK='';
+const KSP_X=[85,130,175,298,420,580,648,695,797,978,1053,1103,1175,1243].map(v=>v/1400);
+const KSP_HD=new Set(['BAES1','Dok.','Uraian','Keterangan','Jumlah','Harga','Satuan','SP2D','Dokumen','Tanggal']);
+const KSPAK={'521111':'Belanja Keperluan Perkantoran','521119':'Belanja Barang Operasional Lainnya','521211':'Belanja Bahan','521252':'Belanja Peralatan dan Mesin - Ekstrakomptabel','532111':'Belanja Modal Peralatan dan Mesin'};
+const kspLbl=a=>KSPAK[a]||'Akun '+a;
+const kspKey=()=>'p2-ksp_'+PK();
+function kspLoad(){if(MODE==='gas')return;try{const o=JSON.parse(localStorage.getItem(kspKey())||'null');KSP=o?o.k||{}:{};KSPI=o?o.i||null:null}catch(e){KSP={};KSPI=null}}
+function kspSave(){try{if(KSPI)localStorage.setItem(kspKey(),JSON.stringify({i:KSPI,k:KSP}));else localStorage.removeItem(kspKey())}catch(e){toast('Penyimpanan lokal penuh.')}}
+async function kspParse(file){
+ const J=await pdfjsLoad(),buf=await file.arrayBuffer(),doc=await J.getDocument({data:buf}).promise,map={},nama={};let tgl='',n=0,bad=0;
+ for(let pn_=1;pn_<=doc.numPages;pn_++){const pg=await doc.getPage(pn_),vp=pg.getViewport({scale:1}),W=vp.width,H=vp.height,tc=await pg.getTextContent();
+  const its=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>{const m=J.Util.transform(vp.transform,i.transform);return{s:i.str.trim(),x:m[4]+(i.width||0)/2,y:m[5]}});
+  const all=its.map(i=>i.s).join(' '),mt=/tanggal cetak\s*:\s*(\d{2})-(\d{2})-(\d{2})/i.exec(all);if(mt&&!tgl)tgl=`20${mt[3]}-${mt[2]}-${mt[1]}`;
+  const ft=its.filter(i=>/^hal\b|^tanggal cetak/i.test(i.s)&&i.y>H*.6).map(i=>i.y),footY=ft.length?Math.min(...ft)-1:H;
+  const hd=its.filter(i=>KSP_HD.has(i.s)&&i.y<H*.3).map(i=>i.y),hdY=hd.length?Math.max(...hd)+1:0;
+  const body=its.filter(i=>i.y>hdY&&i.y<footY),col=i=>{const f=i.x/W;let c=0;while(c<KSP_X.length&&f>KSP_X[c])c++;return c};
+  const idx=body.filter(i=>col(i)===0&&/^\d{1,4}$/.test(i.s)).sort((a,b)=>a.y-b.y);if(!idx.length)continue;
+  const bd=[hdY];
+  for(let i=0;i<idx.length-1;i++){const ys=[...new Set(body.filter(t=>t.y>=idx[i].y-.01&&t.y<=idx[i+1].y+.01).map(t=>Math.round(t.y*10)/10))].sort((a,b)=>a-b);let bi=0,bg=-1;for(let k=0;k<ys.length-1;k++){const g=ys[k+1]-ys[k];if(g>bg){bg=g;bi=k}}bd.push(ys.length>1?(ys[bi]+ys[bi+1])/2:idx[i].y+1)}
+  bd.push(footY);
+  idx.forEach((r,i)=>{const cells=Array.from({length:KSP_X.length+1},()=>[]);body.filter(t=>t.y>bd[i]&&t.y<=bd[i+1]).sort((a,b)=>a.y-b.y||a.x-b.x).forEach(t=>cells[col(t)].push(t.s));
+   const g=k=>cells[k].join(' ').replace(/\s+/g,' ').trim(),kode=g(2);
+   if(!/^\d{4,8}$/.test(kode)){bad++;return}
+   const m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(g(6)),akun=g(7).replace(/\D/g,'').slice(0,6),total=pn(g(13));
+   if(!m||akun.length!==6||total==null){bad++;return}
+   (map[kode]=map[kode]||[]).push([/NONKONTRAKTUAL/i.test(g(4))?'N':'K',g(5),`${m[3]}-${m[2]}-${m[1]}`,akun,g(9).slice(0,160),g(10).replace(/\D/g,'').slice(0,12),pn(g(11))||0,pn(g(12))||0,total,g(14).replace(/\D/g,'').slice(0,20)]);nama[kode]=g(3);n++})}
+ return{tgl,map,nama,n,bad,sat:Object.keys(map).length}}
+const kspTot=L=>L.reduce((a,r)=>a+r[8],0);
+const kspGrp=L=>{const g={};L.forEach(r=>{const o=g[r[3]]||(g[r[3]]={a:r[3],n:0,t:0});o.n++;o.t+=r[8]});return Object.values(g).sort((a,b)=>b.t-a.t)};
+function kspRek(a){
+ if(a==='521252')return'Barang ekstrakomptabel bukan persediaan. Pastikan jenis barangnya. Bila memang persediaan, koreksi akun belanja ke akun belanja persediaan; bila ekstrakomptabel, hapus detilnya dari modul persediaan dan catat sebagai aset ekstrakomptabel (kode barang aset).';
+ if(a.slice(0,2)==='53')return'Belanja modal memakai kode barang persediaan. Pastikan barang ini aset tetap atau persediaan, lalu koreksi akun atau kode barang (revisi detil di modul persediaan atau jurnal koreksi).';
+ return'Akun belanja barang tidak sesuai dengan kode barang persediaan yang dipilih. Periksa pemetaan akun dan kode barang; koreksi kode barang di detil persediaan atau akun belanja melalui jurnal koreksi, lalu jelaskan di CaLK bila selisih belum dapat dikoreksi.'}
+const kspDampak='Dampaknya pada telaah: detil persediaan terbentuk dari kode barang yang tidak sejalan dengan akun belanjanya. Karena itu mutasi tambah persediaan dapat berbeda dari realisasi belanja persediaan, sehingga muncul selisih pada Prosedur analitik.';
+function kspNote(c){const L=KSP[c];if(!L||!L.length)return'';return`<div class="hint"><b>${L.length} baris</b> pada data Eselon I (Rp ${fm(kspTot(L))}). Uraikan penyebabnya pada Catatan di bagian Lampiran.</div>`}
+function kspHtml(c,lock){const L=KSP[c];
+ if(!KSPI)return'<p style="margin:10px 0 0"><small>Data pendukung dari Eselon I (ketidaksesuaian kode akun vs kode persediaan) belum diunggah.</small></p>';
+ const tg=KSPI.tgl?new Date(KSPI.tgl+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-';
+ if(!L||!L.length)return`<p class="g" style="margin:10px 0 0"><small>Data pendukung Eselon I (laporan DJPb tanggal cetak ${esc(tg)}): tidak ada ketidaksesuaian kode akun vs kode persediaan untuk satker ini.</small></p>`;
+ const G=kspGrp(L);
+ return`<details class="rtsl" data-d="ksp" ${OPEN.has('ksp')?'open':''}><summary><b>Data pendukung Eselon I: Ketidaksesuaian Akun vs Kode Barang Persediaan</b> <span class="bd">${L.length}</span></summary>
+ <p style="margin:6px 0"><small>Sumber: laporan DJPb tanggal cetak ${esc(tg)}, diunggah Eselon I. Terisi otomatis, satker tidak perlu mengisi, dan ikut tercetak pada Lampiran PDF. ${esc(kspDampak)}</small></p>
+ <div class="wrap"><table class="rk"><tr><th>Akun</th><th class="n">Baris</th><th class="n">Nilai (Rp)</th><th>Saran tindak lanjut</th></tr>${G.map(g=>`<tr><td>${esc(g.a)}<br><small>${esc(kspLbl(g.a))}</small></td><td class="n">${g.n}</td><td class="n">${fm(g.t)}</td><td>${esc(kspRek(g.a))}</td></tr>`).join('')}<tr><td><b>Jumlah</b></td><td class="n"><b>${L.length}</b></td><td class="n"><b>${fm(kspTot(L))}</b></td><td></td></tr></table></div>
+ <div class="wrap" style="margin-top:8px;max-height:320px;overflow:auto"><table class="rk"><tr><th>No</th><th>Tanggal</th><th>Dokumen</th><th>Akun</th><th>Uraian</th><th>Kode barang</th><th class="n">Jumlah</th><th class="n">Harga</th><th class="n">Total</th></tr>${L.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r[2].split('-').reverse().join('-'))}</td><td>${r[0]==='K'?'Kontraktual':'Nonkontraktual'}<br><small>${esc(r[1])}</small></td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td><td class="n">${fm(r[6])}</td><td class="n">${fm(r[7])}</td><td class="n">${fm(r[8])}</td></tr>`).join('')}</table></div>
+ ${lock?'':'<div class="row" style="margin-top:6px"><span class="sp"></span><button id="kspins">Salin ringkasan ke catatan</button></div>'}</details>`}
+function kspInsert(){const L=KSP[S.sat];if(!L||!L.length)return;const G=kspGrp(L);
+ rteIns('<p><b>Ketidaksesuaian akun vs kode barang persediaan (data Eselon I)</b></p><table><tbody><tr><th>Akun</th><th>Baris</th><th>Nilai (Rp)</th><th>Penyebab</th><th>Tindak lanjut</th></tr>'+G.map(g=>`<tr><td>${esc(g.a)} ${esc(kspLbl(g.a))}</td><td>${g.n}</td><td>${fm(g.t)}</td><td><br></td><td>${esc(kspRek(g.a))}</td></tr>`).join('')+'</tbody></table><p><br></p>');toast('Ringkasan dimasukkan. Lengkapi kolom Penyebab pada tabel.',1)}
+function kspEsHtml(){const P=S.kspP,L=KSPI;let h='<section class="tb" style="margin-top:12px"><h5 class="th">Data pendukung: Ketidaksesuaian Kode Akun vs Kode Persediaan</h5><small>Unggah laporan PDF DJPb "Ketidaksesuaian Kode Akun vs Kode Persediaan". Isinya otomatis muncul pada Lampiran catatan telaah tiap satker (hanya baca). Satker tidak perlu mengisi. Unggahan baru menggantikan data periode ini.</small>';
+ if(L){const tg=L.tgl?new Date(L.tgl+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-';h+=`<p style="margin:8px 0 0"><b>Tersimpan:</b> ${L.jum} baris dari ${L.sat} satker, tanggal cetak ${esc(tg)}${L.nama?' ('+esc(L.nama)+')':''}. <button id="kspdel" class="fbtn" style="padding:3px 10px">Hapus data</button></p>`}
+ h+=`<div class="row" style="margin-top:8px"><label class="fbtn">Pilih PDF laporan DJPb<input type="file" id="kspfile" accept="application/pdf,.pdf" hidden></label><span class="sp"></span></div><div id="kspmsg" class="hint">${esc(S.kspMsg||'')}</div>`;
+ if(P&&P.err)h+=`<p class="r">${esc(P.err)}</p>`;
+ if(P&&P.map){const K=Object.keys(P.map).sort(),ds=new Set(SAT.map(s=>s.c));h+=`<p><b>Hasil baca ${esc(P.nm)}:</b> ${P.n} baris dari ${P.sat} satker${P.bad?`, ${P.bad} baris tidak terbaca`:''}.</p><div class="wrap" style="max-height:260px;overflow:auto"><table class="rk"><tr><th>Kode</th><th>Satker</th><th class="n">Baris</th><th class="n">Nilai (Rp)</th></tr>${K.map(k=>`<tr><td>${esc(k)}</td><td>${esc(P.nama[k]||'')}${ds.has(k)?'':' <span class="bd">kode tidak ada di daftar satker</span>'}</td><td class="n">${P.map[k].length}</td><td class="n">${fm(kspTot(P.map[k]))}</td></tr>`).join('')}</table></div><div class="row" style="margin-top:8px"><button class="pri" id="kspsave">Simpan data ini</button><button id="kspcancel">Batal</button></div>`}
+ return h+'</section>'}
+async function kspDoSave(){const P=S.kspP;if(!P||!P.map)return;const nama=P.nm;
+ try{if(MODE==='gas'){S.kspMsg='Menyimpan ke server...';render();const j=await api('kspSimpan',{pk:PK(),tgl:P.tgl,nama,rows:P.map});const k=j.ksp;KSP=k.rows||{};KSPI={tgl:k.tgl,nama:k.nama,jum:k.jum,sat:k.sat};KSPK=k.sig||''}
+  else{KSP=P.map;KSPI={tgl:P.tgl,nama,jum:P.n,sat:P.sat};kspSave()}
+  S.kspP=null;S.kspMsg='Data tersimpan.';render()}catch(e){S.kspMsg='';toast(e.pesan||'Data tidak tersimpan.')}}
+async function kspDoDel(){if(!confirm('Hapus data ketidaksesuaian kode akun vs kode persediaan untuk periode ini?'))return;
+ try{if(MODE==='gas'){await api('kspSimpan',{pk:PK(),tgl:'',nama:'',rows:{}});KSPK=''}KSP={};KSPI=null;if(MODE!=='gas')kspSave();S.kspP=null;S.kspMsg='Data dihapus.';render()}catch(e){toast(e.pesan||'Data tidak terhapus.')}}
+function pdfKsp(p,c){const L=KSP[c];if(!KSPI||!L||!L.length)return;
+ const tg=KSPI.tgl?new Date(KSPI.tgl+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-';
+ p.text('Data pendukung Eselon I: Ketidaksesuaian Akun vs Kode Barang Persediaan',{b:1,s:8.5,g:1});
+ p.text(`Sumber: laporan DJPb tanggal cetak ${tg}. ${L.length} baris, jumlah Rp ${fm(kspTot(L))}.`,{s:8,g:1.5});
+ p.table({head:['Akun','Baris','Nilai (Rp)','Saran tindak lanjut'],body:kspGrp(L).map(g=>[g.a+' '+kspLbl(g.a),String(g.n),fm(g.t),kspRek(g.a)]),cols:{1:{cellWidth:12},2:{cellWidth:24}},fs:7});
+ p.table({head:['No','Tanggal','Dokumen','Akun','Uraian','Kode barang','Jml','Harga','Total'],body:L.map((r,i)=>[i+1,r[2].split('-').reverse().join('-'),(r[0]==='K'?'Kontraktual ':'Nonkontraktual ')+r[1],r[3],r[4],r[5],fm(r[6]),fm(r[7]),fm(r[8])]),cols:{0:{cellWidth:8},1:{cellWidth:17},3:{cellWidth:13},5:{cellWidth:18},6:{cellWidth:9},7:{cellWidth:15},8:{cellWidth:17}},fs:6});p.y+=1}
+$('#app').addEventListener('change',async e=>{const t=e.target;if(t.id==='kspfile'&&t.files[0]){const f=t.files[0];S.kspMsg='Membaca PDF...';const m=document.getElementById('kspmsg');if(m)m.textContent=S.kspMsg;
+ try{const r=await kspParse(f);S.kspP=r.n?Object.assign(r,{nm:f.name}):{err:'Tidak ada baris yang dikenali. Pastikan berkas adalah laporan DJPb "Ketidaksesuaian Kode Akun vs Kode Persediaan".'};S.kspMsg=''}catch(er){S.kspP={err:'Gagal membaca PDF: '+(er.message||er)};S.kspMsg=''}render()}});
+$('#app').addEventListener('click',e=>{const t=e.target;if(t.id==='kspsave')kspDoSave();else if(t.id==='kspdel')kspDoDel();else if(t.id==='kspcancel'){S.kspP=null;render()}else if(t.id==='kspins')kspInsert()});
 const MAXEX=20,MINEX=5;
 const blank=()=>({akun:'',ket:'',nilai:null});
 const A=(d,t)=>d.an[t.id]||(d.an[t.id]={v:t.rows.map(()=>null),ex:[]});
@@ -1483,7 +1552,7 @@ function tlStatHtml(d,it){const e=tlEv(d,it);if(e.k==='blank')return'';if(e.k===
 function tlRefresh(){const d=get(S.sat);TLI.forEach(it=>{const e=tlEv(d,it),st=document.querySelector(`[data-tls="${it.id}"]`);if(st)st.innerHTML=tlStatHtml(d,it);
  const u=document.querySelector(`[data-tlu="${it.id}"]`);if(u)u.hidden=e.k!=='mis'});
  const q=tlSum(d),el=$('#tlsum');if(el)el.innerHTML=`<b>${q.n-q.b}</b> dari ${q.n} butir terjawab; <span class="${q.b?'e':'g'}">${q.b} belum dijawab</span>; <span class="${q.m?'w':'g'}">${q.m} tidak sesuai</span>${q.mu?`, <span class="e">${q.mu} belum diuraikan</span>`:''}.`}
-function tlForm(d,lock){const t=TL(d),dis=lock?'disabled':'';
+function tlForm(d,lock){if(MODE!=='gas')kspLoad();const t=TL(d),dis=lock?'disabled':'';
  let h=`<div class="fh"><h2>Kertas Kerja Telaah Laporan Keuangan Tingkat UAKPA</h2><p>${esc(P[S.per].n)} Tahun ${esc(S.year)}. Pilih kondisi laporan keuangan pada setiap butir. Pilih N/A bila tidak ada data. Bila kondisi berbeda dari kolom "Seharusnya", uraikan kode akun dan penyebabnya pada kolom uraian yang muncul di bawah butir tersebut.</p><p id="tlsum"></p></div>`;
  TLS.forEach(sc=>{h+=`<h3 class="s1">${esc(sc.t)}</h3>`;
   sc.g.forEach(g=>{h+=`<section class="tb"><h5 class="th">${esc(g.t||sc.t)}</h5><div class="wrap"><table class="tl"><tr><th>No</th><th>Objek penelaahan</th><th>Kondisi LK</th><th>Seharusnya</th></tr>`;
@@ -1492,7 +1561,7 @@ function tlForm(d,lock){const t=TL(d),dis=lock?'disabled':'';
     const it=TLM['r'+x[1]],j=t.j[it.id];let ctl;
     if(it.v)ctl=`<input class="vi" inputmode="numeric" data-tn="${it.id}" value="${t.n[it.id]==null?'':fm(t.n[it.id])}" aria-label="${esc(it.t)}" ${dis}>`;
     else ctl=[[it.o[0],'1'],[it.o[1],'2'],['N/A','3']].map(a=>`<label class="rd"><input type="radio" name="tl_${it.id}" data-tl="${it.id}" value="${a[1]}" ${j===a[1]?'checked':''} ${dis}> ${esc(a[0])}</label>`).join('');
-    h+=`<tr data-tlr="${it.id}"><td>${esc(it.no)}</td><td>${esc(it.t)}</td><td>${ctl}<div data-tls="${it.id}" class="sb2"></div></td><td>${esc(it.sh)}</td></tr>`+
+    h+=`<tr data-tlr="${it.id}"><td>${esc(it.no)}</td><td>${esc(it.t)}</td><td>${ctl}<div data-tls="${it.id}" class="sb2"></div>${it.id==='r40'?kspNote(S.sat):''}</td><td>${esc(it.sh)}</td></tr>`+
      `<tr class="tu" data-tlu="${it.id}" hidden><td></td><td colspan="3"><input class="ti" data-tu="${it.id}" value="${esc(t.u[it.id]||'')}" placeholder="Uraikan kode akun dan penyebab (wajib bila tidak sesuai)" aria-label="Uraian butir ${esc(it.no||it.id)}" ${dis}></td></tr>`});
    h+='</table></div></section>'})});
  h+=`<section class="tb"><h5 class="th">Lampiran kertas kerja telaah laporan keuangan</h5><small>Uraikan kode akun dan penyebab terisi pada kolom yang tidak seharusnya, serta hal lain yang diperlukan, termasuk perbedaan dengan MY INTRESS. Catatan dapat berisi teks berformat, tabel, dan gambar (tempel dari Word, Excel, atau tangkapan layar).</small><div style="margin-top:6px"><b>Catatan</b></div>${rtHtml(d,lock)}<label style="display:block;margin-top:8px">Tanggal desk<input type="date" data-tlg="tgl" value="${esc(t.tgl)}" ${dis}></label></section>`;
@@ -1837,7 +1906,7 @@ function viewRekap(){
  if(!ready())return'<p>Memuat data dari penyimpanan bersama...</p>';
  const list=pool(),all=SAT.map(s=>get(s.c)),sent=all.filter(SENT).length,ok=all.filter(d=>eff(d)==='Disetujui').length;
  const tabs=[['st','Status satker'],['as','Rincian aset'],['ps','Rincian persediaan'],['an','Prosedur analitik'],['tl','Telaah laporan keuangan'],['nr','Neraca face'],['lr','LRA face'],['la','LRA per akun'],['lo','LO'],['le','LPE'],['pa','Neraca Percobaan'],['sl','Pengecekan silang'],['cd','Cadangan']];if(MODE==='gas')tabs.push(['lg','Log dan akun']);
- let body=S.rk==='cd'?bakEsHtml():S.rk==='lg'?viewLog():S.rk==='st'?viewStatus():S.rk==='an'?rekAnHtml(list):S.rk==='tl'?tlRekHtml(list):S.rk==='nr'?nrRekHtml(list):S.rk==='lr'?lrRekHtml(list):S.rk==='la'?laRekHtml(list):S.rk==='lo'||S.rk==='le'?rpRekHtml(list,S.rk):S.rk==='pa'?paRekHtml(list):S.rk==='sl'?silRekHtml(list):rekMutHtml(list,S.rk);
+ let body=S.rk==='cd'?bakEsHtml():S.rk==='lg'?viewLog():S.rk==='st'?viewStatus():S.rk==='an'?rekAnHtml(list):S.rk==='tl'?(MODE!=='gas'&&kspLoad(),tlRekHtml(list)+kspEsHtml()):S.rk==='nr'?nrRekHtml(list):S.rk==='lr'?lrRekHtml(list):S.rk==='la'?laRekHtml(list):S.rk==='lo'||S.rk==='le'?rpRekHtml(list,S.rk):S.rk==='pa'?paRekHtml(list):S.rk==='sl'?silRekHtml(list):rekMutHtml(list,S.rk);
  return`<div class="fh"><h2>Rekap Eselon I - ${P[S.per].n} ${S.year}</h2><p>Dikonsolidasikan langsung dari isian ${SAT.length} satker: ${sent} sudah mengirim, ${ok} disetujui.</p></div>
  <div class="row"><label><input type="checkbox" id="onlysub" ${S.onlySub?'checked':''}> Hanya satker yang sudah mengirim</label><span class="sp"></span><button id="pdfE" class="pri">Unduh PDF rekap Eselon I</button></div>
  ${cfgPanel()}
@@ -1904,7 +1973,7 @@ function pdfHasilEselon(p){if(MODE!=='gas')return;
  const rows=SAT.map(s=>{const h=(E[s.c]&&E[s.c].hasil)||normHasil(null);const bs=BIDS.filter(b=>h[b[0]].final);if(!bs.length)return null;
   return[s.c+' - '+s.n,bs.map(b=>b[1]+': '+h[b[0]].nama).join('\n'),bs.map(b=>{const g=h[b[0]];return b[1]+':\n'+g.items.map((x,i)=>(i+1)+') ['+x.k+'] '+x.temuan+(x.saran?' -> Saran: '+x.saran:'')).join('\n')+(g.kesimpulan?'\nKesimpulan: '+g.kesimpulan:'')}).join('\n')]}).filter(Boolean);
  if(rows.length){p.text((L.length?'V':'IV')+'. HASIL REVIU PER SATKER',{b:1,s:10,g:2});p.table({head:['Satker','Penelaah','Catatan reviu'],body:rows,cols:{0:{cellWidth:40},1:{cellWidth:36}},fs:7})}}
-function pdfSatker(J,c){const d=get(c),sat=SAT.find(s=>s.c===c)||{c,n:''};
+function pdfSatker(J,c){if(MODE!=='gas')kspLoad();const d=get(c),sat=SAT.find(s=>s.c===c)||{c,n:''};
  const p=new Pdf(J,`${c} - ${sat.n} | LK ${P[S.per].n} TA ${S.year} | Dicetak ${tgl()}`);
  pdfHead(p,'LAPORAN RINCIAN ASET, RINCIAN PERSEDIAAN, PROSEDUR ANALITIS, DAN TELAAH LAPORAN KEUANGAN',[`Satker ${c} - ${sat.n}`,`Laporan Keuangan ${P[S.per].n} Tahun Anggaran ${S.year}`,`Status: ${eff(d)}`]);
  p.text('I. RINCIAN ASET',{b:1,s:10,g:2});pdfMutSatker(p,d,'as');
@@ -1923,7 +1992,7 @@ function pdfSatker(J,c){const d=get(c),sat=SAT.find(s=>s.c===c)||{c,n:''};
  pdfRp(p,d,'lo');
  pdfRp(p,d,'le');
  pdfPaSat(p,d);
- pdfTelaahSat(p,d);
+ pdfTelaahSat(p,d,c);
  pdfHasilSat(p,d);
  p.y+=4;p.sig('Disusun oleh',[{role:'Penyusun BMN',nama:d.meta.penyusun.nama,nip:d.meta.penyusun.nip},{role:'PJ Laporan Keuangan',nama:d.meta.pj.nama,nip:d.meta.pj.nip}]);
  p.sig('Direviu oleh',[{role:'Ketua SKI',nama:d.meta.ketua.nama,nip:d.meta.ketua.nip},{role:'Anggota SKI',nama:d.meta.anggota.nama,nip:d.meta.anggota.nip}]);
@@ -1933,14 +2002,14 @@ function pdfSatker(J,c){const d=get(c),sat=SAT.find(s=>s.c===c)||{c,n:''};
  return p.end()}
 const pjBlocks=()=>{const q=normPj(CFG.pj);return[[{role:'Penanggung Jawab\nPengelola BMN\nAnalis Kebijakan BMN',nama:q.bmn.nama,nip:q.bmn.nip},{role:'Penanggung Jawab\nVerifikasi dan Akuntansi\nAPK APBN Ahli Muda',nama:q.akt.nama,nip:q.akt.nip},{role:'\n\nAPK APBN Ahli Madya',nama:q.madya.nama,nip:q.madya.nip}],[{role:'Mengetahui,\nKetua Tim Kerja Keuangan dan BMN\nAPK APBN Ahli Madya',nama:q.ketua.nama,nip:q.ketua.nip}]]};
 function pdfPj(p){const b=pjBlocks();p.sig('Penanggung jawab',b[0],3);p.sig('',b[1],1)}
-function pdfTelaahSat(p,d){const t=TL(d);p.text('IV. TELAAH LAPORAN KEUANGAN TINGKAT UAKPA',{b:1,s:10,g:2});
+function pdfTelaahSat(p,d,c){const t=TL(d);p.text('IV. TELAAH LAPORAN KEUANGAN TINGKAT UAKPA',{b:1,s:10,g:2});
  TLS.forEach(sc=>{p.text(sc.t,{b:1,s:8.5,g:1});
   sc.g.forEach(g=>{p.text(g.t||sc.t,{b:1,s:8,g:1});
    const body=g.r.map(x=>{if(x[0]==='n')return[{content:x[2],colSpan:5,styles:{fontStyle:'italic'}}];
     const it=TLM['r'+x[1]],e=tlEv(d,it),bad=e.k==='mis',fill=bad?{fillColor:[253,232,232]}:{};
     return[{content:it.no,styles:fill},{content:it.t,styles:fill},{content:tlKond(d,it)||'-',styles:Object.assign({fontStyle:bad?'bold':'normal'},fill)},{content:it.sh,styles:fill},{content:(t.u[it.id]||''),styles:fill}]});
    p.table({head:['No','Objek penelaahan','Kondisi LK','Seharusnya','Uraian'],body,cols:{0:{cellWidth:9},2:{cellWidth:20},3:{cellWidth:20},4:{cellWidth:42}},fs:7})})});
- p.text('Lampiran catatan telaah:',{b:1,s:8.5,g:1});pdfRich(p,LM(d).h,t.lamp);p.text('Tanggal desk: '+(t.tgl?new Date(t.tgl+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'............................'),{s:8.5,g:2})}
+ p.text('Lampiran catatan telaah:',{b:1,s:8.5,g:1});pdfRich(p,LM(d).h,t.lamp);if(c)pdfKsp(p,c);p.text('Tanggal desk: '+(t.tgl?new Date(t.tgl+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'............................'),{s:8.5,g:2})}
 function pdfTelaahEselon(p,list){p.text('IV. TELAAH LAPORAN KEUANGAN TINGKAT UAKPA',{b:1,s:10,g:2});const R=tlRek(list),bad=R.filter(r=>r.per.length);
  p.text(`${list.filter(x=>tlSum(x.d).b===0).length} dari ${list.length} satker telah menjawab seluruh butir. ${bad.length} butir memiliki jawaban yang berbeda dari kolom Seharusnya.`,{s:8.5,g:2});
  if(bad.length)p.table({head:['No','Objek penelaahan','Seharusnya','Satker tidak sesuai dan uraian'],body:bad.map(r=>[r.it.no,r.it.t,r.it.sh,r.per.map(q=>q.c+' '+q.n+': '+(q.v!=null?'nilai '+fm(q.v)+'. ':'')+(q.u||'belum diuraikan')).join('\n')]),cols:{0:{cellWidth:9},2:{cellWidth:20}},fs:7})}
@@ -2105,7 +2174,7 @@ async function api1(a,body){
  try{j=await r.json()}catch(e){throw{kode:'jaringan',pesan:'Jawaban server tidak terbaca. Periksa alamat server dan pengaturan akses (Anyone).'}}
  if(!j||!j.ok){const k=(j&&j.kode)||'server';if(k==='sesi'&&a!=='masuk')keluarLokal('Sesi berakhir. Silakan masuk lagi.');throw{kode:k,pesan:(j&&j.error)||'Terjadi kesalahan pada server.'}}
  return j}
-function resetData(){Object.keys(E).forEach(k=>delete E[k]);Object.keys(LW).forEach(k=>delete LW[k]);Object.keys(VER).forEach(k=>delete VER[k]);Object.keys(ARS).forEach(k=>delete ARS[k]);dirty.clear();HDIRTY.clear();LOADED=false}
+function resetData(){KSP={};KSPI=null;KSPK='';Object.keys(E).forEach(k=>delete E[k]);Object.keys(LW).forEach(k=>delete LW[k]);Object.keys(VER).forEach(k=>delete VER[k]);Object.keys(ARS).forEach(k=>delete ARS[k]);dirty.clear();HDIRTY.clear();LOADED=false}
 function keluarLokal(msg){TOKEN='';ME=null;SCR=null;PW0='';LOGMSG=msg||'';sesiHapus();resetData();LOGV.log=null;LOGV.users=null;LOGV.ver='';render()}
 async function gasLogin(u,p){
  const j=await api('masuk',{u,p});
@@ -2120,11 +2189,12 @@ async function startSession(){
 const HAVE=()=>{const h={};Object.keys(VER).forEach(k=>{h[k]=VER[k]});return h};
 async function gasLoad(full){
  if(full){Object.keys(VER).forEach(k=>delete VER[k])}
- const pk=PK(),j=await api('muat',{pk,have:HAVE()});
+ const pk=PK(),j=await api('muat',{pk,have:HAVE(),kk:KSPK});
  if(pk!==PK())return false;
  let ch=false;
  if(j.sat&&j.sat.length){SAT=j.sat.slice().sort((a,b)=>a.c<b.c?-1:a.c>b.c?1:0);if(!SAT.some(x=>x.c===S.sat))S.sat=SAT[0].c}
  if(j.cfg&&j.cfg.uappa){CFG={uappa:Object.assign({nama:'',nip:''},j.cfg.uappa),uappb:Object.assign({nama:'',nip:''},j.cfg.uappb),penelaah:Array.isArray(j.cfg.penelaah)?j.cfg.penelaah:[],pj:normPj(j.cfg.pj)}}
+ if(j.ksp===null){KSP={};KSPI=null;KSPK=''}else if(j.ksp&&!j.ksp.sama){KSP=j.ksp.rows||{};KSPI={tgl:j.ksp.tgl,nama:j.ksp.nama,jum:j.ksp.jum,sat:j.ksp.sat};KSPK=j.ksp.sig||''}
  Object.keys(ARS).forEach(k=>delete ARS[k]);Object.assign(ARS,j.arsip||{});
  Object.keys(j.items||{}).forEach(c=>{const e=E[c]||(E[c]=blankE());
   Object.keys(j.items[c]).forEach(part=>{const it=j.items[c][part];
@@ -2427,7 +2497,7 @@ $('#app').addEventListener('toggle',e=>{if(!S.gd)return;const d=e.target;if(d.da
 $('#gd').onclick=()=>{S.gd=!S.gd;if(S.gd){GST.role=null;GST.step=0}render();window.scrollTo(0,0)};
 
 
-const VERSI='2026.12.03-4';$('#ft').textContent='Desk LK Ditjen P2 - versi '+VERSI;
+const VERSI='2026.12.09-1';$('#ft').textContent='Desk LK Ditjen P2 - versi '+VERSI;
 /* ===== Tombol mata pada kolom password ===== */
 const EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94M9.9 4.24A10.7 10.7 0 0 1 12 4c7 0 11 7 11 7a19.9 19.9 0 0 1-3.17 4.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>';
